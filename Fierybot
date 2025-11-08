@@ -1,0 +1,63 @@
+const { Telegraf } = require('telegraf');
+const express = require('express');
+const app = express();
+
+const bot = new Telegraf(process.env. 
+8310200818:AAFXeCIvhXdTbercQGlYBHRz-Xw8SGhUOiA);
+
+app.use(bot.webhookCallback('/bot'));
+
+bot.start(ctx => ctx.reply('🔥 Fiery активовано!'));
+bot.help(ctx => ctx.replyWithMarkdown(`
+*Команди:*
+/mute 10m — мут
+/unmute
+/ban
+/unban
+/warn
+/clearwarn
+/stats
+`));
+
+bot.command('mute', async (ctx) => {
+  if (!ctx.message.reply_to_message) return ctx.reply('Відповідай!');
+  const user = ctx.message.reply_to_message.from;
+  try {
+    await ctx.restrictChatMember(user.id, { can_send_messages: false }, { until_date: Math.floor(Date.now()/1000) + 600 });
+    ctx.reply(`🔇 ${user.first_name} замучений на 10 хв`);
+  } catch { ctx.reply('❌ Зроби мене адміном!'); }
+});
+
+bot.command('unmute', async (ctx) => {
+  if (!ctx.message.reply_to_message) return ctx.reply('Відповідай!');
+  const user = ctx.message.reply_to_message.from;
+  try {
+    await ctx.restrictChatMember(user.id, { can_send_messages: true });
+    ctx.reply(`✅ ${user.first_name} розмучений`);
+  } catch { ctx.reply('❌ Помилка'); }
+});
+
+bot.command('ban', async (ctx) => {
+  if (!ctx.message.reply_to_message) return ctx.reply('Відповідай!');
+  const user = ctx.message.reply_to_message.from;
+  try {
+    await ctx.banChatMember(user.id);
+    ctx.reply(`🚫 ${user.first_name} забанений`);
+  } catch { ctx.reply('❌ Перевір права'); }
+});
+
+bot.command('unban', async (ctx) => {
+  if (!ctx.message.reply_to_message) return ctx.reply('Відповідай!');
+  const user = ctx.message.reply_to_message.from;
+  try {
+    await ctx.unbanChatMember(user.id);
+    ctx.reply(`✅ ${user.first_name} розбанений`);
+  } catch { ctx.reply('❌ Помилка'); }
+});
+
+bot.command('warn', ctx => ctx.reply('⚠️ Попередження!'));
+bot.command('clearwarn', ctx => ctx.reply('✅ Скинуто!'));
+bot.command('stats', ctx => ctx.reply('📊 Fiery активний!'));
+
+app.get('/', (req, res) => res.send('Fiery працює!'));
+app.listen(process.env.PORT || 3000, () => console.log('Запущено!'));
